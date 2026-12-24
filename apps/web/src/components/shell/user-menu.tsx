@@ -1,6 +1,15 @@
 'use client';
 
-import { CircleUserRound, Clapperboard, LogOut, Monitor, Moon, Settings, Sun } from 'lucide-react';
+import {
+  CircleUserRound,
+  Clapperboard,
+  EllipsisVertical,
+  LogOut,
+  Monitor,
+  Moon,
+  Settings,
+  Sun,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { Avatar } from '@/components/avatar';
@@ -23,26 +32,37 @@ export function UserMenu({ viewer, initialTheme }: { viewer: Viewer | null; init
 
   return (
     <Menu
-      className="w-64"
+      className="w-72"
       trigger={
         <button
           type="button"
-          className="rounded-full p-1"
+          className="grid size-10 place-items-center rounded-full"
           aria-label={viewer ? 'Mon compte' : 'Réglages'}
         >
           {viewer ? (
-            <Avatar name={viewer.display_name} path={viewer.avatar_path} />
+            <Avatar
+              name={viewer.display_name}
+              path={viewer.avatar_path}
+              className="size-8 text-sm"
+            />
           ) : (
-            <CircleUserRound className="size-6 text-muted" aria-hidden="true" />
+            <EllipsisVertical className="size-5.5" strokeWidth={1.7} aria-hidden="true" />
           )}
         </button>
       }
     >
       {viewer && (
         <>
-          <div className="px-3 py-2">
-            <p className="truncate font-semibold">{viewer.display_name}</p>
-            <p className="truncate text-sm text-muted">@{viewer.handle}</p>
+          <div className="flex gap-4 px-4 py-2">
+            <Avatar
+              name={viewer.display_name}
+              path={viewer.avatar_path}
+              className="size-10 text-lg"
+            />
+            <div className="min-w-0">
+              <p className="truncate">{viewer.display_name}</p>
+              <p className="truncate text-muted">@{viewer.handle}</p>
+            </div>
           </div>
           <MenuSeparator />
           <MenuItem asChild>
@@ -63,9 +83,9 @@ export function UserMenu({ viewer, initialTheme }: { viewer: Viewer | null; init
           <MenuSeparator />
         </>
       )}
-      <div className="px-3 py-2">
+      <div className="px-4 py-2">
         <p className="mb-2 text-sm text-muted">Thème</p>
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-raised p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-xl bg-raised p-1">
           {THEMES.map(({ value, label, icon: Icon }) => (
             <MenuItem
               key={value}
@@ -76,8 +96,8 @@ export function UserMenu({ viewer, initialTheme }: { viewer: Viewer | null; init
                 setTheme(value);
               }}
               className={cx(
-                '!flex-col !gap-1 !px-1 !py-1.5 text-xs',
-                theme === value && 'bg-surface font-semibold data-highlighted:!bg-surface',
+                '!flex-col !gap-1 rounded-lg !px-1 !py-1.5 text-xs',
+                theme === value && 'bg-surface font-medium data-highlighted:!bg-surface',
               )}
             >
               <Icon className="size-4" aria-hidden="true" />

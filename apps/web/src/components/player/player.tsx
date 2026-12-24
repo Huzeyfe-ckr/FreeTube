@@ -221,7 +221,7 @@ export function Player(props: PlayerProps) {
       onPointerLeave={() => setActive(false)}
       className={cx(
         'group relative w-full overflow-hidden bg-black text-white',
-        fullscreen ? 'h-dvh' : 'aspect-video max-h-[calc(100dvh-9rem)] sm:rounded-xl',
+        fullscreen ? 'h-dvh' : 'aspect-video max-h-[calc(100dvh-10.5rem)] sm:rounded-xl',
         theater && !fullscreen && 'sm:rounded-none',
         !controlsVisible && 'cursor-none',
       )}
@@ -274,7 +274,7 @@ export function Player(props: PlayerProps) {
       {hls.failed ? (
         <Overlay>
           <CircleAlert className="size-8" aria-hidden="true" />
-          <p className="font-semibold">La vidéo ne répond pas.</p>
+          <p className="font-medium">La vidéo ne répond pas.</p>
           <Button variant="primary" onClick={hls.retry}>
             Réessayer
           </Button>
@@ -282,7 +282,7 @@ export function Player(props: PlayerProps) {
       ) : countdown !== null && next ? (
         <Overlay>
           <p className="text-white/70">À suivre dans {countdown} s</p>
-          <p className="line-clamp-2 max-w-md px-6 font-display text-xl font-bold">{next.title}</p>
+          <p className="line-clamp-2 max-w-md px-6 text-xl font-bold">{next.title}</p>
           <div className="flex gap-2">
             <Button
               className="!bg-white/15 !text-white hover:!bg-white/25"
@@ -433,7 +433,7 @@ const Control = ({ icon: Icon, label, onClick, fill, className }: ControlProps) 
     aria-label={label}
     title={label}
     className={cx(
-      'grid size-10 place-items-center rounded-lg hover:bg-white/15 focus-visible:outline-accent',
+      'grid size-10 place-items-center rounded-full hover:bg-white/15 focus-visible:outline-accent',
       className,
     )}
   >

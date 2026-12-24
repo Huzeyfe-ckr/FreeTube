@@ -2,8 +2,10 @@ import { ListVideo, Play, Trash2 } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Avatar } from '@/components/avatar';
 import { EditPlaylistButton, RemoveButton } from '@/components/library/playlist-actions';
-import { EmptyState, Page } from '@/components/page';
+import { PlaylistLayout } from '@/components/library/playlist-layout';
+import { EmptyState } from '@/components/page';
 import { buttonClass } from '@/components/ui/button';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { VideoRow } from '@/components/video/video-card';
@@ -29,29 +31,30 @@ export default async function PlaylistPage({ params }: PageProps<'/playlist/[id]
   const editable = isOwner && playlist.kind === 'custom';
 
   return (
-    <Page className="max-w-5xl">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold">{playlist.title}</h1>
-        <p className="mt-1 text-muted">
-          <Link
-            href={channelPath(owner.handle)}
-            className="font-semibold text-ink underline underline-offset-3"
-          >
-            {owner.display_name}
-          </Link>{' '}
-          · {videos.length} {videos.length < 2 ? 'vidéo' : 'vidéos'} ·{' '}
-          {playlist.visibility === 'public' ? 'Publique' : 'Privée'}
-        </p>
-        {playlist.description && (
-          <p className="mt-3 max-w-prose whitespace-pre-line">{playlist.description}</p>
-        )}
-        <div className="mt-5 flex flex-wrap gap-2">
+    <PlaylistLayout
+      title={playlist.title}
+      cover={videos[0]?.thumbnail_path}
+      description={playlist.description}
+      meta={
+        <>
+          <Link href={channelPath(owner.handle)} className="flex w-fit items-center gap-2">
+            <Avatar name={owner.display_name} path={owner.avatar_path} className="size-6 text-xs" />
+            <span className="font-medium">{owner.display_name}</span>
+          </Link>
+          <p className="mt-2 text-xs text-muted">
+            {playlist.visibility === 'public' ? 'Publique' : 'Privée'} · {videos.length}{' '}
+            {videos.length < 2 ? 'vidéo' : 'vidéos'}
+          </p>
+        </>
+      }
+      actions={
+        <>
           {videos[0] && (
             <Link
               href={watchPath(videos[0].id, { list: id })}
               className={buttonClass({ variant: 'primary' })}
             >
-              <Play className="size-4 fill-current" aria-hidden="true" /> Tout lire
+              <Play className="size-5 fill-current" aria-hidden="true" /> Tout lire
             </Link>
           )}
           {editable && (
@@ -67,9 +70,9 @@ export default async function PlaylistPage({ params }: PageProps<'/playlist/[id]
               </ConfirmButton>
             </>
           )}
-        </div>
-      </header>
-
+        </>
+      }
+    >
       {videos.length === 0 ? (
         <EmptyState icon={ListVideo} title="Cette playlist est vide">
           {isOwner
@@ -77,17 +80,28 @@ export default async function PlaylistPage({ params }: PageProps<'/playlist/[id]
             : 'Son auteur n’y a pas encore ajouté de vidéo.'}
         </EmptyState>
       ) : (
-        <ol className="space-y-6">
-          {videos.map((video) => (
-            <li key={video.id} className="flex items-start gap-2">
+        <ol className="space-y-1">
+          {videos.map((video, index) => (
+            <li key={video.id} className="flex items-center gap-2 rounded-xl p-2 hover:bg-raised">
+              <span className="w-6 text-center text-sm text-muted tabular-nums max-sm:hidden">
+                {index + 1}
+              </span>
               <div className="min-w-0 flex-1">
-                <VideoRow video={video} href={watchPath(video.id, { list: id })} />
+                <VideoRow
+                  video={video}
+                  size="list"
+                  href={watchPath(video.id, { list: id })}
+                  action={
+                    isOwner && (
+                      <RemoveButton videoId={video.id} title={video.title} playlistId={id} />
+                    )
+                  }
+                />
               </div>
-              {isOwner && <RemoveButton videoId={video.id} title={video.title} playlistId={id} />}
             </li>
           ))}
         </ol>
       )}
-    </Page>
+    </PlaylistLayout>
   );
 }

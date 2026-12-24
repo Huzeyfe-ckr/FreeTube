@@ -54,7 +54,7 @@ export function ThumbnailPicker({ video }: { video: VideoRow }) {
 
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-semibold">Miniature</legend>
+      <legend className="mb-2 text-sm font-medium">Miniature</legend>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {options.map((path, index) => (
           <button
@@ -65,7 +65,7 @@ export function ThumbnailPicker({ video }: { video: VideoRow }) {
             aria-label={`Miniature ${index + 1}`}
             className={cx(
               'aspect-video overflow-hidden rounded-lg outline-offset-2',
-              selected === path ? 'outline-3 outline-accent' : 'opacity-75 hover:opacity-100',
+              selected === path ? 'outline-3 outline-link' : 'opacity-75 hover:opacity-100',
             )}
           >
             <img src={thumbnailUrl(path)} alt="" className="size-full object-cover" />

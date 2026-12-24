@@ -1,13 +1,18 @@
 import { cx } from '@/lib/cx';
 import { avatarUrl } from '@/lib/urls';
 
-/** Teintes sombres, lisibles avec une initiale blanche dans les deux thèmes. */
-const TINTS = ['#0b6e72', '#7a4b00', '#7b2d5b', '#2f5d3a', '#3b4a8c', '#8a3324'];
+/** Pastels plus soutenus que les fonds, pour rester visibles à petite taille. */
+const TINTS = ['#ffb8ca', '#ffcba4', '#f5dc7d', '#a5e0c0', '#a9d2f7', '#cbb9f8'];
 
-type AvatarProps = { name: string; path: string | null; className?: string };
+type AvatarProps = {
+  name: string;
+  path: string | null;
+  /** Taille de l'image, et du texte pour l'initiale. */
+  className?: string;
+};
 
-export function Avatar({ name, path, className }: AvatarProps) {
-  const base = cx('size-9 shrink-0 rounded-full', className);
+export function Avatar({ name, path, className = 'size-9' }: AvatarProps) {
+  const base = cx('shrink-0 rounded-full', className);
   if (path) {
     return (
       <img
@@ -22,7 +27,7 @@ export function Avatar({ name, path, className }: AvatarProps) {
   return (
     <span
       aria-hidden="true"
-      className={cx(base, 'grid place-items-center font-display font-bold text-white select-none')}
+      className={cx(base, 'grid place-items-center font-medium text-[#2a2338] select-none')}
       style={{ background: TINTS[sum % TINTS.length] }}
     >
       {[...name.trim()][0]?.toUpperCase() ?? '?'}

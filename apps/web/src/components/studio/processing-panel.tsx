@@ -34,7 +34,7 @@ export function ProcessingPanel({ video: initial }: { video: VideoRow }) {
     <div className="mb-8 rounded-xl border bg-surface p-5" aria-live="polite">
       {video.status === 'failed' ? (
         <>
-          <p className="font-semibold text-danger">Le traitement a échoué</p>
+          <p className="font-medium text-danger">Le traitement a échoué</p>
           <p className="mt-1 mb-4 text-muted">{video.error_message}</p>
           <Button
             loading={pending}
@@ -50,7 +50,7 @@ export function ProcessingPanel({ video: initial }: { video: VideoRow }) {
         </>
       ) : video.status === 'uploading' ? (
         <>
-          <p className="font-semibold">Le fichier n&apos;a pas été envoyé en entier</p>
+          <p className="font-medium">Le fichier n&apos;a pas été envoyé en entier</p>
           <p className="mt-1 text-muted">
             Supprime cette vidéo et recommence l&apos;envoi. Sans action, elle sera effacée après 48
             heures.
@@ -59,7 +59,7 @@ export function ProcessingPanel({ video: initial }: { video: VideoRow }) {
       ) : (
         <>
           <div className="mb-3 flex items-baseline justify-between gap-4">
-            <p className="font-semibold">{STEPS[video.status]}</p>
+            <p className="font-medium">{STEPS[video.status]}</p>
             <span className="text-muted tabular-nums">{video.processing_progress} %</span>
           </div>
           <ProgressBar value={video.processing_progress} label="Traitement de la vidéo" />

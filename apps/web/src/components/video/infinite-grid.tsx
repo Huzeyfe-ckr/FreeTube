@@ -33,12 +33,10 @@ type InfiniteGridProps = {
   source: FeedSource;
   initial: Video[];
   hideChannel?: boolean;
-  /** Vidéo déjà montrée ailleurs sur la page. */
-  excludeId?: string;
 };
 
 /** La première page vient du serveur ; les suivantes sont chargées au défilement. */
-export function InfiniteGrid({ source, initial, hideChannel, excludeId }: InfiniteGridProps) {
+export function InfiniteGrid({ source, initial, hideChannel }: InfiniteGridProps) {
   const sentinel = useRef<HTMLDivElement>(null);
   const query = useInfiniteQuery({
     queryKey: ['feed', source, initial[0]?.id],
@@ -48,7 +46,7 @@ export function InfiniteGrid({ source, initial, hideChannel, excludeId }: Infini
     getNextPageParam: (last) => (last.length < PAGE ? undefined : last.at(-1)),
     staleTime: Infinity,
   });
-  const videos = query.data.pages.flat().filter((video) => video.id !== excludeId);
+  const videos = query.data.pages.flat();
   const { fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = query;
 
   useEffect(() => {

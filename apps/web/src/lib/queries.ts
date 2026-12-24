@@ -183,6 +183,17 @@ export async function getPlaylists(ownerId: string, onlyPublic = false) {
 }
 export type PlaylistSummary = Awaited<ReturnType<typeof getPlaylists>>[number];
 
+export async function getWatchLaterId(ownerId: string) {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase
+    .from('playlists')
+    .select('id')
+    .match({ owner_id: ownerId, kind: 'watch_later' })
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.id;
+}
+
 export const getPlaylist = cache(async (id: string) => {
   const supabase = await supabaseServer();
   const { data, error } = await supabase

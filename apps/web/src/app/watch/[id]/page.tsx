@@ -97,11 +97,11 @@ export default async function WatchPage({ params, searchParams }: PageProps<'/wa
           />
         }
         main={
-          <div className="space-y-5">
+          <div className="space-y-3">
             <div>
-              <h1 className="text-2xl leading-tight font-bold">{video.title}</h1>
+              <h1 className="text-xl leading-7 font-bold">{video.title}</h1>
               {video.visibility !== 'public' && (
-                <p className="mt-2 inline-flex items-center gap-2 rounded-lg bg-raised px-3 py-1 text-sm">
+                <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-pastel-butter px-3 py-1 text-sm">
                   {video.visibility === 'private' ? (
                     <Lock className="size-4" />
                   ) : (
@@ -113,22 +113,25 @@ export default async function WatchPage({ params, searchParams }: PageProps<'/wa
                 </p>
               )}
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Link href={channelPath(channel.handle)} className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+              <div className="flex min-w-0 items-center gap-3 max-sm:w-full">
+                <Link
+                  href={channelPath(channel.handle)}
+                  className="flex min-w-0 items-center gap-3"
+                >
                   <Avatar
                     name={channel.display_name}
                     path={channel.avatar_path}
-                    className="size-11 text-lg"
+                    className="size-10 text-lg"
                   />
-                  <span>
-                    <span className="block font-semibold">{channel.display_name}</span>
-                    <span className="text-sm text-muted">
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{channel.display_name}</span>
+                    <span className="block text-xs text-muted">
                       {formatSubscribers(channel.subscriber_count)}
                     </span>
                   </span>
                 </Link>
-                <div className="ml-2">
+                <div className="ml-3 max-sm:ml-auto">
                   {video.viewer.is_owner ? (
                     <Link href={`/studio/videos/${id}`} className={buttonClass()}>
                       Modifier
@@ -142,7 +145,7 @@ export default async function WatchPage({ params, searchParams }: PageProps<'/wa
                   )}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex [scrollbar-width:none] gap-2 max-sm:-mx-4 max-sm:w-screen max-sm:overflow-x-auto max-sm:px-4">
                 <ReactionButtons
                   videoId={id}
                   initial={video.viewer.reaction}
@@ -166,21 +169,23 @@ export default async function WatchPage({ params, searchParams }: PageProps<'/wa
         aside={
           <div className="space-y-6">
             {inPlaylist && (
-              <section className="rounded-xl border bg-surface p-3">
-                <h2 className="px-1 text-lg font-bold">
-                  <Link href={`/playlist/${inPlaylist.id}`} className="hover:underline">
-                    {inPlaylist.title}
-                  </Link>
-                </h2>
-                <p className="mb-3 px-1 text-sm text-muted">
-                  {position + 1} sur {inPlaylist.videos.length}
-                </p>
-                <div className="max-h-96 space-y-2 overflow-y-auto">
+              <section className="overflow-hidden rounded-xl border bg-surface">
+                <div className="bg-pastel-lilac px-4 py-3">
+                  <h2 className="text-lg font-bold">
+                    <Link href={`/playlist/${inPlaylist.id}`} className="hover:underline">
+                      {inPlaylist.title}
+                    </Link>
+                  </h2>
+                  <p className="text-xs text-muted">
+                    {position + 1} / {inPlaylist.videos.length}
+                  </p>
+                </div>
+                <div className="max-h-96 space-y-1 overflow-y-auto p-2">
                   {inPlaylist.videos.map((item) => (
                     <VideoRow
                       key={item.id}
                       video={item}
-                      compact
+                      size="compact"
                       active={item.id === id}
                       href={watchPath(item.id, { list: inPlaylist.id })}
                     />
@@ -189,10 +194,10 @@ export default async function WatchPage({ params, searchParams }: PageProps<'/wa
               </section>
             )}
             <section>
-              <h2 className="mb-3 text-lg font-bold">À suivre</h2>
-              <div className="space-y-3">
+              <h2 className="sr-only">À suivre</h2>
+              <div className="space-y-2">
                 {related.map((item) => (
-                  <VideoRow key={item.id} video={item} compact />
+                  <VideoRow key={item.id} video={item} size="compact" />
                 ))}
                 {related.length === 0 && (
                   <p className="text-muted">Aucune autre vidéo pour l&apos;instant.</p>

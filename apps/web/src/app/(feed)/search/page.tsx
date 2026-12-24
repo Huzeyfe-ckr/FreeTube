@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Avatar } from '@/components/avatar';
 import { EmptyState, Page } from '@/components/page';
+import { SearchFilters } from '@/components/video/search-filters';
 import { VideoRow } from '@/components/video/video-card';
-import { cx } from '@/lib/cx';
 import { formatSubscribers } from '@/lib/format';
-import { search, type SearchFilters } from '@/lib/queries';
+import { search, type SearchFilters as Filters } from '@/lib/queries';
 import { channelPath } from '@/lib/urls';
 
 const FILTERS: {
-  name: keyof SearchFilters;
+  name: keyof Filters;
   label: string;
   options: [value: string, label: string][];
 }[] = [
@@ -65,7 +65,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
       const value = text(params[name]);
       return [name, options.some(([option]) => option === value) ? value : options[0]![0]];
     }),
-  ) as SearchFilters;
+  ) as Filters;
   const { videos, channels } = await search(query, filters);
 
   const hrefWith = (name: string, value: string) =>
@@ -73,44 +73,40 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
 
   return (
     <Page className="max-w-6xl">
-      <h1 className="text-2xl font-bold">Résultats pour « {query} »</h1>
-      <div className="mt-4 mb-8 flex flex-wrap gap-x-8 gap-y-3 border-b pb-5 text-sm">
-        {FILTERS.map(({ name, label, options }) => (
-          <div key={name} className="flex flex-wrap items-center gap-1">
-            <span className="mr-1 text-muted">{label}</span>
-            {options.map(([value, optionLabel]) => (
-              <Link
-                key={value}
-                href={hrefWith(name, value)}
-                aria-current={filters[name] === value ? 'true' : undefined}
-                className={cx(
-                  'rounded-md px-2 py-1',
-                  filters[name] === value ? 'bg-ink font-medium text-canvas' : 'hover:bg-raised',
-                )}
-              >
-                {optionLabel}
-              </Link>
-            ))}
-          </div>
-        ))}
+      <div className="mb-4 flex items-center justify-between gap-4 border-b pb-3">
+        <h1 className="min-w-0 truncate text-sm text-muted">Résultats pour « {query} »</h1>
+        <SearchFilters
+          groups={FILTERS.map(({ name, label, options }) => ({
+            name,
+            label,
+            options: options.map(([value, optionLabel]) => ({
+              value,
+              label: optionLabel,
+              href: hrefWith(name, value),
+              active: filters[name] === value,
+            })),
+          }))}
+        />
       </div>
 
       {channels.length > 0 && (
-        <ul className="mb-8 flex flex-wrap gap-3">
+        <ul className="mb-4 space-y-4 border-b pb-4">
           {channels.map((channel) => (
             <li key={channel.id}>
               <Link
                 href={channelPath(channel.handle)}
-                className="flex items-center gap-3 rounded-xl border bg-surface px-4 py-3 hover:bg-raised"
+                className="flex items-center gap-4 rounded-xl hover:bg-raised"
               >
-                <Avatar
-                  name={channel.display_name}
-                  path={channel.avatar_path}
-                  className="size-11 text-lg"
-                />
-                <span>
-                  <span className="block font-semibold">{channel.display_name}</span>
-                  <span className="text-sm text-muted">
+                <span className="grid shrink-0 place-items-center sm:w-64 lg:w-90">
+                  <Avatar
+                    name={channel.display_name}
+                    path={channel.avatar_path}
+                    className="size-20 text-3xl sm:size-34 sm:text-6xl"
+                  />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-lg">{channel.display_name}</span>
+                  <span className="text-xs text-muted">
                     @{channel.handle} · {formatSubscribers(channel.subscriber_count)}
                   </span>
                 </span>
@@ -121,7 +117,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
       )}
 
       {videos.length > 0 ? (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {videos.map((video) => (
             <VideoRow key={video.id} video={video} />
           ))}

@@ -53,24 +53,24 @@ export function CommentItem({ comment, videoId, ownerId }: CommentItemProps) {
     });
 
   return (
-    <article className="flex gap-3">
+    <article className="flex gap-4">
       <Link href={channelPath(comment.author_handle)} tabIndex={-1} aria-hidden="true">
         <Avatar
           name={comment.author_name}
           path={comment.author_avatar_path}
-          className={comment.parent_id ? 'size-7 text-sm' : undefined}
+          className={comment.parent_id ? 'size-6 text-xs' : 'size-10'}
         />
       </Link>
       <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+        <p className="flex flex-wrap items-baseline gap-x-1.5 text-xs">
           <Link
             href={channelPath(comment.author_handle)}
             className={cx(
-              'font-semibold',
-              comment.author_id === ownerId && 'rounded bg-accent px-1.5 text-accent-ink',
+              'text-[0.8125rem] font-medium',
+              comment.author_id === ownerId && 'rounded-full bg-accent px-2 text-accent-ink',
             )}
           >
-            {comment.author_name}
+            @{comment.author_handle}
           </Link>
           <span className="text-muted">
             <TimeAgo iso={comment.created_at} />
@@ -94,7 +94,7 @@ export function CommentItem({ comment, videoId, ownerId }: CommentItemProps) {
             />
           </div>
         ) : (
-          <p className="mt-0.5 break-words whitespace-pre-line">
+          <p className="mt-1 text-sm break-words whitespace-pre-line">
             <RichText text={comment.body} />
           </p>
         )}
@@ -111,7 +111,12 @@ export function CommentItem({ comment, videoId, ownerId }: CommentItemProps) {
             <ThumbsUp className={cx('size-4', liked && 'fill-accent')} aria-hidden="true" />
             {likes > 0 && <span className="tabular-nums">{formatCompact(likes)}</span>}
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => requireViewer(() => setMode('reply'))}>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="!text-xs"
+            onClick={() => requireViewer(() => setMode('reply'))}
+          >
             Répondre
           </Button>
           {canDelete && (
@@ -121,7 +126,7 @@ export function CommentItem({ comment, videoId, ownerId }: CommentItemProps) {
               trigger={
                 <button
                   type="button"
-                  className="rounded-lg p-1.5 text-muted hover:bg-raised"
+                  className="rounded-full p-1.5 hover:bg-raised"
                   aria-label="Actions du commentaire"
                 >
                   <MoreHorizontal className="size-4.5" aria-hidden="true" />
@@ -172,7 +177,7 @@ export function CommentItem({ comment, videoId, ownerId }: CommentItemProps) {
           <Button
             size="sm"
             variant="ghost"
-            className="-ml-2 !px-2 text-link"
+            className="-ml-3 text-link hover:!bg-pastel-lilac"
             aria-expanded={showReplies}
             onClick={() => setShowReplies(!showReplies)}
           >

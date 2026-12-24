@@ -21,13 +21,13 @@ export function ShareButton({ videoId }: { videoId: string }) {
   return (
     <>
       <Button
-        className="max-sm:px-2.5"
+        className="max-sm:px-3"
         onClick={() => {
           setTime(watch?.videoRef.current?.currentTime ?? 0);
           setOpen(true);
         }}
       >
-        <Share2 className="size-4.5" aria-hidden="true" /> Partager
+        <Share2 className="size-5" strokeWidth={1.7} aria-hidden="true" /> Partager
       </Button>
       <Dialog open={open} onOpenChange={setOpen} title="Partager">
         <div className="flex gap-2">

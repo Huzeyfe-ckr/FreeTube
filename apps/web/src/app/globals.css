@@ -3,39 +3,50 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Couleurs de FreeTube : gris froids tirant vers le pétrole, et un seul accent,
- * le jaune chaud d'une lampe de projecteur. Le jaune est toujours un fond ou un repère,
- * jamais une couleur de texte : il serait illisible sur le thème clair.
+ * Palette pastel. Les pastels sont toujours des fonds : le texte reste prune foncé (clair)
+ * ou presque blanc (sombre), pour garder un contraste AA partout.
+ * --accent, le rose, joue le rôle du rouge de YouTube : abonnement, progression, notifications.
  */
 :root {
-  --canvas: #f4f7f7;
+  --canvas: #fefcff;
   --surface: #ffffff;
-  --raised: #e9eeee;
-  --line: #d8e0e0;
-  --ink: #10191c;
-  --muted: #56666a;
-  --accent: #ffc72c;
-  --accent-hover: #f5b800;
-  --accent-ink: #1b1500;
-  --link: #0b6e72;
-  --danger: #b3261e;
-  --chart: #008a7c;
+  --raised: #f3eefb;
+  --line: #e5dcf4;
+  --ink: #2a2338;
+  --muted: #655c78;
+  --accent: #ffb8ca;
+  --accent-hover: #ffa3ba;
+  --accent-ink: #4a1229;
+  --link: #6242b8;
+  --danger: #b02a50;
+  --chart: #8a74dc;
+  --pastel-pink: #ffd3de;
+  --pastel-peach: #ffdfc8;
+  --pastel-butter: #fbeeb8;
+  --pastel-mint: #cdf0dd;
+  --pastel-sky: #cfe6fb;
+  --pastel-lilac: #e2d8fb;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #0d1315;
-  --surface: #161e21;
-  --raised: #20292d;
-  --line: #2a363a;
-  --ink: #ecf2f2;
-  --muted: #97a7ab;
-  --accent: #ffcf3f;
-  --accent-hover: #ffdc70;
-  --accent-ink: #1b1500;
-  --link: #66cfcc;
-  --danger: #ff8f84;
-  --chart: #35a9a8;
+  --canvas: #17131f;
+  --surface: #211b2c;
+  --raised: #2d253c;
+  --line: #3f3553;
+  --ink: #f4effb;
+  --muted: #b3a9c7;
+  --accent-hover: #ffcad7;
+  --link: #c9b8ff;
+  --danger: #ffa3b5;
+  --chart: #9d86ec;
+  /* En sombre, les mêmes teintes, assombries sans virer au gris. */
+  --pastel-pink: #50283b;
+  --pastel-peach: #4d3326;
+  --pastel-butter: #443b1c;
+  --pastel-mint: #1d4234;
+  --pastel-sky: #1f3c5a;
+  --pastel-lilac: #3d3066;
   color-scheme: dark;
 }
 
@@ -52,10 +63,16 @@
   --color-link: var(--link);
   --color-danger: var(--danger);
   --color-chart: var(--chart);
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, sans-serif;
+  --color-pastel-pink: var(--pastel-pink);
+  --color-pastel-peach: var(--pastel-peach);
+  --color-pastel-butter: var(--pastel-butter);
+  --color-pastel-mint: var(--pastel-mint);
+  --color-pastel-sky: var(--pastel-sky);
+  --color-pastel-lilac: var(--pastel-lilac);
+  --font-sans: var(--font-body), Roboto, Arial, sans-serif;
   --animate-pop: pop 140ms ease-out;
   --animate-fade: fade 140ms ease-out;
+  --animate-slide: slide 180ms ease-out;
 }
 
 @keyframes pop {
@@ -67,6 +84,12 @@
 @keyframes fade {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
   }
 }
 
@@ -84,9 +107,7 @@
     -webkit-font-smoothing: antialiased;
   }
   h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
+  h2 {
     text-wrap: balance;
   }
   :focus-visible {

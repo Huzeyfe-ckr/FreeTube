@@ -15,8 +15,8 @@ export function Description({ video, chapters }: { video: VideoDetail; chapters:
   const [expanded, setExpanded] = useState(!long);
 
   return (
-    <section aria-label="Description" className="rounded-xl bg-raised p-4 text-[0.95rem]">
-      <p className="font-semibold">
+    <section aria-label="Description" className="rounded-xl bg-raised p-3 text-sm">
+      <p className="font-medium">
         {formatNumber(video.view_count)} {video.view_count < 2 ? 'vue' : 'vues'} ·{' '}
         {formatDate(video.published_at ?? video.created_at)} ·{' '}
         <Link
@@ -74,7 +74,7 @@ export function Description({ video, chapters }: { video: VideoDetail; chapters:
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}
-          className="mt-2 font-semibold hover:underline"
+          className="mt-2 font-medium hover:underline"
         >
           {expanded ? 'Réduire' : 'Afficher la suite'}
         </button>

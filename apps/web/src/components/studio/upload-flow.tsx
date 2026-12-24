@@ -142,11 +142,13 @@ export function UploadFlow({ categories }: { categories: Category[] }) {
         }}
         className={cx(
           'flex flex-col items-center rounded-2xl border-2 border-dashed px-6 py-20 text-center transition-colors',
-          dragging ? 'border-ink bg-raised' : 'bg-surface',
+          dragging ? 'border-link bg-pastel-pink' : 'bg-surface',
         )}
       >
-        <CloudUpload className="mb-5 size-12 text-muted" strokeWidth={1.4} aria-hidden="true" />
-        <p className="font-display text-2xl font-bold">Dépose ta vidéo ici</p>
+        <span className="mb-6 grid size-32 place-items-center rounded-full bg-pastel-lilac">
+          <CloudUpload className="size-14" strokeWidth={1.4} aria-hidden="true" />
+        </span>
+        <p className="text-xl font-medium">Dépose ta vidéo ici</p>
         <p className="mt-2 mb-6 text-muted">
           MP4, MOV, WebM ou MKV, {formatBytes(MAX_BYTES)} maximum. Elle reste privée tant que tu ne
           la publies pas.
@@ -180,7 +182,7 @@ export function UploadFlow({ categories }: { categories: Category[] }) {
         <div className="mb-8 rounded-xl border bg-surface p-5">
           <div className="mb-3 flex items-center justify-between gap-4">
             <div>
-              <p className="font-semibold">
+              <p className="font-medium">
                 {
                   {
                     sending: 'Envoi en cours',

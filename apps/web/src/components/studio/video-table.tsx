@@ -17,7 +17,7 @@ const VISIBILITY = {
 export function VideoTable({ videos }: { videos: VideoRow[] }) {
   return (
     <div className="overflow-x-auto rounded-xl border bg-surface">
-      <table className="w-full min-w-[46rem] text-left text-[0.95rem]">
+      <table className="w-full min-w-[46rem] text-left text-sm">
         <thead className="text-sm text-muted">
           <tr>
             <th className="px-4 py-3 font-medium">Vidéo</th>
@@ -63,7 +63,7 @@ function VideoTableRow({ video: initial }: { video: VideoRow }) {
           <div className="min-w-0">
             <Link
               href={`/studio/videos/${video.id}`}
-              className="line-clamp-2 font-semibold after:absolute after:inset-0"
+              className="line-clamp-2 font-medium after:absolute after:inset-0"
             >
               {video.title}
             </Link>

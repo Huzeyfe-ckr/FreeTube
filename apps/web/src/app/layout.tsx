@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Instrument_Sans } from 'next/font/google';
+import { Roboto } from 'next/font/google';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
+import { GuideProvider, Sidebar } from '@/components/shell/guide';
 import { Header } from '@/components/shell/header';
 import { MobileNav } from '@/components/shell/mobile-nav';
-import { Sidebar } from '@/components/shell/sidebar';
 import { env } from '@/lib/env';
+import { GUIDE_COOKIE } from '@/lib/guide-cookie';
 import { getSubscribedChannels } from '@/lib/queries';
 import { getViewer } from '@/lib/session';
 import { parseTheme, THEME_COOKIE, themeScript } from '@/lib/theme';
 import './globals.css';
 
-const heading = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-heading' });
-const body = Instrument_Sans({ subsets: ['latin'], variable: '--font-body' });
+const roboto = Roboto({ subsets: ['latin', 'latin-ext'], variable: '--font-body' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
@@ -24,20 +24,22 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f4f7f7' },
-    { media: '(prefers-color-scheme: dark)', color: '#0d1315' },
+    { media: '(prefers-color-scheme: light)', color: '#fefcff' },
+    { media: '(prefers-color-scheme: dark)', color: '#17131f' },
   ],
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const viewer = await getViewer();
   const channels = viewer ? await getSubscribedChannels(viewer.id) : [];
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const store = await cookies();
+  const theme = parseTheme(store.get(THEME_COOKIE)?.value);
+  const collapsed = store.get(GUIDE_COOKIE)?.value === 'mini';
 
   return (
     <html
       lang="fr"
-      className={`${heading.variable} ${body.variable} ${theme === 'dark' ? 'dark' : ''}`}
+      className={`${roboto.variable} ${theme === 'dark' ? 'dark' : ''}`}
       // Le script ci-dessous peut ajouter la classe « dark » avant l'hydratation.
       suppressHydrationWarning
     >
@@ -45,18 +47,20 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <a
           href="#contenu"
-          className="sr-only z-50 rounded-lg bg-accent px-4 py-2 font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          className="sr-only z-50 rounded-full bg-accent px-4 py-2 font-medium text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           Aller au contenu
         </a>
         <Providers viewer={viewer}>
-          <Header viewer={viewer} theme={theme} />
-          <div className="flex">
-            <Sidebar channels={channels} signedIn={Boolean(viewer)} />
-            <main id="contenu" className="min-w-0 flex-1 pb-20 md:pb-10">
-              {children}
-            </main>
-          </div>
+          <GuideProvider initialCollapsed={collapsed} channels={channels}>
+            <Header viewer={viewer} theme={theme} />
+            <div className="flex">
+              <Sidebar />
+              <main id="contenu" className="min-w-0 flex-1 pb-20 md:pb-10">
+                {children}
+              </main>
+            </div>
+          </GuideProvider>
           <MobileNav />
         </Providers>
       </body>

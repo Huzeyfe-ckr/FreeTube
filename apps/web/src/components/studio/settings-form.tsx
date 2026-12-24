@@ -104,7 +104,7 @@ export function ImageField({
 
   return (
     <div>
-      <p className="mb-2 text-sm font-semibold">{label}</p>
+      <p className="mb-2 text-sm font-medium">{label}</p>
       {children}
       <div className="mt-3 flex gap-2">
         <Button loading={pending} onClick={() => input.current?.click()}>

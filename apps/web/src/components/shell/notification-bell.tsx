@@ -74,16 +74,16 @@ export function NotificationBell({ userId }: { userId: string }) {
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
       <Popover.Trigger
-        className="relative grid size-10 place-items-center rounded-lg hover:bg-raised"
+        className="relative grid size-10 place-items-center rounded-full hover:bg-raised"
         aria-label={
           unread
             ? `Notifications, ${unread} ${unread < 2 ? 'non lue' : 'non lues'}`
             : 'Notifications'
         }
       >
-        <Bell className="size-5" aria-hidden="true" />
+        <Bell className="size-5.5" strokeWidth={1.7} aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute top-1 right-1 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-accent px-1 text-[0.7rem] font-bold text-accent-ink">
+          <span className="absolute top-0.5 right-0 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[0.65rem] leading-none font-bold text-accent-ink">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -93,15 +93,15 @@ export function NotificationBell({ userId }: { userId: string }) {
           align="end"
           sideOffset={8}
           collisionPadding={12}
-          className="z-50 max-h-[70dvh] w-[min(24rem,calc(100vw-1.5rem))] animate-pop overflow-y-auto rounded-xl border bg-surface p-2 shadow-xl shadow-black/10"
+          className="z-50 max-h-[70dvh] w-[min(24rem,calc(100vw-1.5rem))] animate-pop overflow-y-auto rounded-xl border bg-surface pb-2 shadow-xl shadow-black/10"
         >
-          <h2 className="px-3 py-2 text-lg font-bold">Notifications</h2>
-          {isPending && <p className="px-3 pb-4 text-muted">Chargement…</p>}
+          <h2 className="mb-2 border-b px-4 py-3 font-medium">Notifications</h2>
+          {isPending && <p className="px-4 py-3 text-muted">Chargement…</p>}
           {isError && (
-            <p className="px-3 pb-4 text-muted">Impossible de charger les notifications.</p>
+            <p className="px-4 py-3 text-muted">Impossible de charger les notifications.</p>
           )}
           {!isPending && !isError && data.length === 0 && (
-            <p className="px-3 pb-4 text-muted">
+            <p className="px-4 py-3 text-muted">
               Rien pour l&apos;instant. Les nouvelles vidéos de tes abonnements et les réponses à
               tes commentaires arriveront ici.
             </p>
@@ -112,13 +112,16 @@ export function NotificationBell({ userId }: { userId: string }) {
                 <Link
                   href={n.video_id ? watchPath(n.video_id) : channelPath(n.actor.handle)}
                   onClick={() => void onOpenChange(false)}
-                  className="flex gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-raised"
+                  className="flex gap-3 px-4 py-3 text-sm hover:bg-raised"
                 >
-                  <Avatar name={n.actor.display_name} path={n.actor.avatar_path} />
+                  <Avatar
+                    name={n.actor.display_name}
+                    path={n.actor.avatar_path}
+                    className="size-10"
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block">
-                      <strong className="font-semibold">{n.actor.display_name}</strong>{' '}
-                      {describe(n)}
+                      <strong className="font-medium">{n.actor.display_name}</strong> {describe(n)}
                     </span>
                     {n.comment && <span className="line-clamp-2 text-muted">{n.comment.body}</span>}
                     <span className="text-muted">{timeAgo(n.created_at)}</span>

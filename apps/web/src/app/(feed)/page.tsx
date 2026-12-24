@@ -1,35 +1,26 @@
 import { Film } from 'lucide-react';
 import Link from 'next/link';
-import { Avatar } from '@/components/avatar';
 import { EmptyState, Page } from '@/components/page';
 import { buttonClass } from '@/components/ui/button';
 import { InfiniteGrid } from '@/components/video/infinite-grid';
-import { Thumbnail, TimeAgo } from '@/components/video/video-card';
 import { cx } from '@/lib/cx';
-import { formatViews } from '@/lib/format';
-import { getCategories, getLatest, getTrending } from '@/lib/queries';
-import type { VideoCard } from '@/lib/types';
-import { watchPath } from '@/lib/urls';
+import { getCategories, getLatest } from '@/lib/queries';
+import { categoryTint } from '@/lib/tints';
 
 export default async function HomePage({ searchParams }: PageProps<'/'>) {
   const params = await searchParams;
   const categories = await getCategories();
   const category = categories.find((c) => c.slug === params.c);
-  const [videos, trending] = await Promise.all([
-    getLatest({ category: category?.slug }),
-    category ? [] : getTrending(1),
-  ]);
-  const featured = trending[0];
+  const videos = await getLatest({ category: category?.slug });
 
   return (
-    <Page>
-      {featured && <Featured video={featured} />}
-
+    <Page className="max-w-[130rem] !pt-0">
+      <h1 className="sr-only">{category?.label ?? 'Accueil'}</h1>
       <nav
         aria-label="Catégories"
-        className="sticky top-16 z-20 -mx-4 mb-6 bg-canvas/95 px-4 py-3 sm:-mx-6 sm:px-6"
+        className="sticky top-14 z-20 -mx-4 mb-3 bg-canvas/95 px-4 py-3 sm:-mx-6 sm:px-6"
       >
-        <ul className="flex [scrollbar-width:none] gap-2 overflow-x-auto">
+        <ul className="-mx-4 flex [scrollbar-width:none] gap-3 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           {[{ slug: undefined, label: 'Tout' }, ...categories].map(({ slug, label }) => {
             const active = slug === category?.slug;
             return (
@@ -40,7 +31,9 @@ export default async function HomePage({ searchParams }: PageProps<'/'>) {
                   aria-current={active ? 'true' : undefined}
                   className={cx(
                     'block rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap',
-                    active ? 'bg-ink text-canvas' : 'bg-raised hover:bg-line',
+                    active
+                      ? 'bg-ink text-canvas'
+                      : cx('hover:brightness-95', slug ? categoryTint(slug) : 'bg-raised'),
                   )}
                 >
                   {label}
@@ -56,7 +49,6 @@ export default async function HomePage({ searchParams }: PageProps<'/'>) {
           key={category?.slug ?? 'all'}
           source={{ kind: 'latest', category: category?.slug }}
           initial={videos}
-          excludeId={featured?.id}
         />
       ) : (
         <EmptyState
@@ -74,34 +66,5 @@ export default async function HomePage({ searchParams }: PageProps<'/'>) {
         </EmptyState>
       )}
     </Page>
-  );
-}
-
-/** La vidéo la plus tendance du moment. */
-function Featured({ video }: { video: VideoCard }) {
-  return (
-    <section className="group relative mb-6 grid items-center gap-5 md:grid-cols-[1.35fr_1fr] md:gap-10">
-      <Thumbnail video={video} priority large className="rounded-2xl" />
-      <div>
-        <p className="flex items-center gap-2 text-sm font-semibold">
-          <span className="size-2.5 rounded-full bg-accent" /> En tête des tendances
-        </p>
-        <h1 className="mt-3 text-3xl leading-[1.08] font-bold lg:text-5xl">
-          <Link
-            href={watchPath(video.id)}
-            className="after:absolute after:inset-0 after:rounded-2xl"
-          >
-            {video.title}
-          </Link>
-        </h1>
-        <p className="mt-5 flex items-center gap-3 text-muted">
-          <Avatar name={video.channel_name} path={video.channel_avatar_path} />
-          <span>
-            <span className="block font-semibold text-ink">{video.channel_name}</span>
-            {formatViews(video.view_count)} · <TimeAgo iso={video.published_at} />
-          </span>
-        </p>
-      </div>
-    </section>
   );
 }

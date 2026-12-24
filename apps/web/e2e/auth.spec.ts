@@ -8,7 +8,7 @@ test('une page privée renvoie vers la connexion, puis revient à la page demand
   await signUp(page, account);
   await page.getByRole('button', { name: 'Mon compte', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
-  await expect(page.getByRole('link', { name: 'Se connecter' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Se connecter' })).toBeVisible();
 
   await page.goto('/history');
   await expect(page).toHaveURL(/\/login\?next=%2Fhistory/);

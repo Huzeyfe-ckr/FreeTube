@@ -4,7 +4,6 @@ import { commentBodySchema } from '@freetube/shared';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/field';
 
 type CommentFormProps = {
   label: string;
@@ -50,7 +49,7 @@ export function CommentForm({
       }}
       className="min-w-0 flex-1"
     >
-      <Textarea
+      <textarea
         value={body}
         onChange={(event) => setBody(event.target.value)}
         onFocus={() => setFocused(true)}
@@ -61,8 +60,8 @@ export function CommentForm({
         placeholder={label}
         autoFocus={autoFocus}
         maxLength={2000}
-        rows={focused ? 3 : 1}
-        className="field-sizing-content !min-h-0"
+        rows={1}
+        className="field-sizing-content w-full resize-none border-b bg-transparent py-1 text-sm placeholder:text-muted focus:border-ink focus:shadow-[0_1px_0_var(--ink)] focus:outline-none"
       />
       {focused && (
         <div className="mt-2 flex items-center justify-end gap-2">

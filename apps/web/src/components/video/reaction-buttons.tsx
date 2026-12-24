@@ -39,9 +39,9 @@ export function ReactionButtons({ videoId, initial, likes }: ReactionButtonsProp
     });
 
   const buttonClass =
-    'flex h-10 items-center gap-2 px-2.5 text-sm sm:px-4 font-semibold hover:bg-line';
+    'flex h-9 items-center gap-2 px-4 text-sm font-medium hover:bg-line focus-visible:-outline-offset-2';
   return (
-    <div className="flex divide-x overflow-hidden rounded-lg bg-raised">
+    <div className="flex shrink-0 divide-x divide-muted/30 overflow-hidden rounded-full bg-raised">
       <button
         type="button"
         onClick={() => react(1)}
@@ -49,7 +49,11 @@ export function ReactionButtons({ videoId, initial, likes }: ReactionButtonsProp
         aria-label={`J'aime, ${count}`}
         className={buttonClass}
       >
-        <ThumbsUp className={cx('size-4.5', reaction === 1 && 'fill-accent')} aria-hidden="true" />
+        <ThumbsUp
+          className={cx('size-5', reaction === 1 && 'fill-accent')}
+          strokeWidth={1.7}
+          aria-hidden="true"
+        />
         <span className="tabular-nums">{formatCompact(count)}</span>
       </button>
       <button
@@ -60,7 +64,8 @@ export function ReactionButtons({ videoId, initial, likes }: ReactionButtonsProp
         className={buttonClass}
       >
         <ThumbsDown
-          className={cx('size-4.5', reaction === -1 && 'fill-current')}
+          className={cx('size-5', reaction === -1 && 'fill-pastel-sky')}
+          strokeWidth={1.7}
           aria-hidden="true"
         />
       </button>

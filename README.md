@@ -100,7 +100,7 @@ pnpm test:e2e
 
 - `pnpm check` : format, lint, types et tests unitaires.
 - `pnpm test:db` : 64 tests SQL sur les règles d'accès et la file de jobs.
-- `pnpm test:e2e` : 22 tests dans Chrome, application lancée et contenu de démo présent. Ils couvrent le trajet complet d'une vidéo, la reprise d'envoi, un fichier corrompu, la réinitialisation du mot de passe et l'accessibilité (axe, WCAG 2 A et AA).
+- `pnpm test:e2e` : 26 tests dans Chrome, application lancée et contenu de démo présent. Ils couvrent le trajet complet d'une vidéo, la reprise d'envoi, un fichier corrompu, la réinitialisation du mot de passe, le menu et la recherche mobile, et l'accessibilité (axe, WCAG 2 A et AA).
 
 La [CI](.github/workflows/ci.yml) rejoue l'ensemble depuis une base vide.
 

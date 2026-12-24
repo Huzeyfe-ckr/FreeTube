@@ -16,9 +16,9 @@ export function WatchLayout({
 }) {
   const theater = useWatch()?.theater;
   return (
-    <div className="mx-auto grid max-w-[120rem] gap-x-6 sm:px-5 sm:py-5 lg:grid-cols-[minmax(0,1fr)_23rem] lg:px-6">
+    <div className="mx-auto grid max-w-[110rem] gap-x-6 sm:px-6 sm:py-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25.125rem]">
       <div className={cx('min-w-0', theater && 'lg:col-span-2')}>{player}</div>
-      <div className="min-w-0 px-4 pt-4 sm:px-0 lg:col-start-1">{main}</div>
+      <div className="min-w-0 px-4 pt-3 sm:px-0 lg:col-start-1">{main}</div>
       <aside
         className={cx(
           'min-w-0 px-4 pt-6 sm:px-0 lg:col-start-2',

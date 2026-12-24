@@ -97,7 +97,7 @@ export function VideoForm({ video, categories }: VideoFormProps) {
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold">Visibilité</legend>
+        <legend className="mb-2 text-sm font-medium">Visibilité</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {VISIBILITIES.map(({ value, label, hint, icon: Icon }) => (
             <label
@@ -114,7 +114,7 @@ export function VideoForm({ video, categories }: VideoFormProps) {
               />
               <Icon className="mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
               <span>
-                <span className="block font-semibold">{label}</span>
+                <span className="block font-medium">{label}</span>
                 <span className="text-sm text-muted">{hint}</span>
               </span>
             </label>

@@ -1,23 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '@/components/avatar';
 import { cx } from '@/lib/cx';
 import { formatDuration, formatViews, timeAgo } from '@/lib/format';
 import type { VideoCard as Video } from '@/lib/types';
+import { categoryTint } from '@/lib/tints';
 import { channelPath, previewUrl, thumbnailUrl, watchPath } from '@/lib/urls';
+import { VideoMenu } from './video-menu';
 
 type ThumbnailProps = {
   video: Pick<Video, 'title' | 'duration_seconds' | 'thumbnail_path' | 'preview_path'>;
   progress?: number;
   priority?: boolean;
-  large?: boolean;
   className?: string;
 };
 
 /** Miniature. Après un court survol, un extrait muet se lance. */
-export function Thumbnail({ video, progress, priority, large, className }: ThumbnailProps) {
+export function Thumbnail({ video, progress, priority, className }: ThumbnailProps) {
   const [previewing, setPreviewing] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -36,10 +37,10 @@ export function Thumbnail({ video, progress, priority, large, className }: Thumb
     >
       {video.thumbnail_path && (
         <img
-          src={thumbnailUrl(video.thumbnail_path, large ? 'lg' : 'sm')}
+          src={thumbnailUrl(video.thumbnail_path)}
           alt=""
-          width={large ? 1280 : 480}
-          height={large ? 720 : 270}
+          width={480}
+          height={270}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
           className="size-full object-cover"
@@ -56,7 +57,7 @@ export function Thumbnail({ video, progress, priority, large, className }: Thumb
           className="absolute inset-0 size-full animate-fade object-cover"
         />
       )}
-      <span className="absolute right-2 bottom-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
+      <span className="absolute right-1.5 bottom-1.5 rounded bg-black/75 px-1 py-0.5 text-xs font-medium text-white tabular-nums">
         {formatDuration(video.duration_seconds)}
       </span>
       {progress !== undefined && progress > 0.02 && (
@@ -79,27 +80,41 @@ type VideoCardProps = {
   video: Video;
   progress?: number;
   priority?: boolean;
+  /** Sur la page de sa propre chaîne, inutile de répéter son nom. */
   hideChannel?: boolean;
 };
 
 export function VideoCard({ video, progress, priority, hideChannel }: VideoCardProps) {
   return (
-    <article className="group relative">
-      <Thumbnail video={video} progress={progress} priority={priority} />
+    <article className="group relative isolate">
+      {/* Au survol, la carte prend la couleur de sa catégorie. */}
+      <span
+        aria-hidden="true"
+        className={cx(
+          'absolute -inset-2 -z-10 rounded-2xl opacity-0 transition-opacity duration-200 group-hover:opacity-100 max-sm:hidden',
+          categoryTint(video.category_slug),
+        )}
+      />
+      <Thumbnail
+        video={video}
+        progress={progress}
+        priority={priority}
+        className="max-sm:-mx-4 max-sm:rounded-none"
+      />
       <div className="mt-3 flex gap-3">
         {!hideChannel && (
           <Link
             href={channelPath(video.channel_handle)}
             tabIndex={-1}
             aria-hidden="true"
-            className="relative z-10"
+            className="relative z-10 h-fit"
           >
             <Avatar name={video.channel_name} path={video.channel_avatar_path} />
           </Link>
         )}
-        <div className="min-w-0">
-          <h3 className="line-clamp-2 leading-snug font-semibold">
-            {/* Le lien couvre toute la carte ; la chaîne reste cliquable au-dessus. */}
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-2 leading-[1.375rem] font-medium">
+            {/* Le lien couvre toute la carte ; la chaîne et le menu restent cliquables au-dessus. */}
             <Link
               href={watchPath(video.id)}
               className="after:absolute after:inset-0 after:rounded-xl"
@@ -119,6 +134,7 @@ export function VideoCard({ video, progress, priority, hideChannel }: VideoCardP
             {formatViews(video.view_count)} · <TimeAgo iso={video.published_at} />
           </p>
         </div>
+        <VideoMenu videoId={video.id} title={video.title} />
       </div>
     </article>
   );
@@ -128,44 +144,78 @@ type VideoRowProps = {
   video: Video;
   href?: string;
   progress?: number;
-  compact?: boolean;
+  /** compact : colonne de suggestions. list : playlists. large : recherche. */
+  size?: 'compact' | 'list' | 'large';
   active?: boolean;
+  /** Remplace le menu « ⋮ », par exemple par un bouton pour retirer la vidéo. */
+  action?: ReactNode;
+};
+
+const ROW_SIZES = {
+  compact: { row: 'gap-2', thumbnail: 'w-42 rounded-lg', title: 'text-sm', meta: 'text-xs' },
+  list: { row: 'gap-4', thumbnail: 'w-40 rounded-lg', title: '', meta: 'text-sm' },
+  large: {
+    row: 'gap-4 max-sm:flex-col max-sm:gap-3',
+    thumbnail: 'w-full sm:w-64 lg:w-90',
+    title: 'sm:text-lg',
+    meta: 'text-xs',
+  },
 };
 
 /** Présentation en ligne : suggestions, recherche, playlists. */
-export function VideoRow({ video, href, progress, compact, active }: VideoRowProps) {
+export function VideoRow({ video, href, progress, size = 'large', active, action }: VideoRowProps) {
+  const styles = ROW_SIZES[size];
+  const stats = (
+    <span className="block">
+      {formatViews(video.view_count)} · <TimeAgo iso={video.published_at} />
+    </span>
+  );
   return (
     <article
-      className={cx(
-        'group relative flex gap-3 rounded-xl',
-        !compact && 'max-sm:flex-col sm:gap-5',
-        active && 'bg-raised',
-      )}
+      className={cx('group relative flex rounded-xl', styles.row, active && 'bg-pastel-pink')}
       aria-current={active || undefined}
     >
       <Thumbnail
         video={video}
         progress={progress}
-        className={cx('shrink-0', compact ? 'w-40 self-start' : 'w-full sm:w-72 lg:w-80')}
+        className={cx('shrink-0 self-start', styles.thumbnail)}
       />
-      <div className={cx('min-w-0', compact ? 'py-0.5' : 'sm:py-1')}>
-        <h3 className={cx('line-clamp-2 leading-snug font-semibold', !compact && 'text-lg')}>
-          <Link
-            href={href ?? watchPath(video.id)}
-            className="after:absolute after:inset-0 after:rounded-xl"
-          >
-            {video.title}
-          </Link>
-        </h3>
-        <p className="mt-1 text-sm text-muted">
-          <Link
-            href={channelPath(video.channel_handle)}
-            className="relative z-10 block w-fit max-w-full truncate hover:text-ink"
-          >
-            {video.channel_name}
-          </Link>
-          {formatViews(video.view_count)} · <TimeAgo iso={video.published_at} />
-        </p>
+      <div className="flex min-w-0 flex-1 gap-1">
+        <div className="min-w-0 flex-1">
+          <h3 className={cx('line-clamp-2 leading-snug font-medium', styles.title)}>
+            <Link
+              href={href ?? watchPath(video.id)}
+              className="after:absolute after:inset-0 after:rounded-xl"
+            >
+              {video.title}
+            </Link>
+          </h3>
+          <div className={cx('mt-1 text-muted', styles.meta)}>
+            {size === 'large' && stats}
+            <Link
+              href={channelPath(video.channel_handle)}
+              className={cx(
+                'relative z-10 flex w-fit max-w-full items-center gap-2 hover:text-ink',
+                size === 'large' && 'py-3',
+              )}
+            >
+              {size === 'large' && (
+                <Avatar
+                  name={video.channel_name}
+                  path={video.channel_avatar_path}
+                  className="size-6 text-xs"
+                />
+              )}
+              <span className="truncate">{video.channel_name}</span>
+            </Link>
+            {size !== 'large' && stats}
+          </div>
+        </div>
+        {action ? (
+          <div className="relative z-10">{action}</div>
+        ) : (
+          <VideoMenu videoId={video.id} title={video.title} />
+        )}
       </div>
     </article>
   );

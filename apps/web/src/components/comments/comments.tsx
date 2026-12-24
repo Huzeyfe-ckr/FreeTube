@@ -41,13 +41,13 @@ export function Comments({ videoId, ownerId, count, enabled }: CommentsProps) {
 
   return (
     <section aria-label="Commentaires">
-      <div className="mb-5 flex items-center gap-4">
+      <div className="mb-6 flex items-center gap-6">
         <h2 className="text-xl font-bold">
           {count === 0
             ? 'Commentaires'
             : `${formatNumber(count)} ${count === 1 ? 'commentaire' : 'commentaires'}`}
         </h2>
-        <div className="flex text-sm" role="group" aria-label="Trier les commentaires">
+        <div className="flex gap-2 text-sm" role="group" aria-label="Trier les commentaires">
           {(['top', 'recent'] as const).map((value) => (
             <button
               key={value}
@@ -55,8 +55,8 @@ export function Comments({ videoId, ownerId, count, enabled }: CommentsProps) {
               aria-pressed={sort === value}
               onClick={() => setSort(value)}
               className={cx(
-                'rounded-md px-2.5 py-1',
-                sort === value ? 'bg-raised font-semibold' : 'text-muted hover:text-ink',
+                'rounded-lg px-3 py-1.5 font-medium',
+                sort === value ? 'bg-ink text-canvas' : 'bg-raised hover:bg-line',
               )}
             >
               {value === 'top' ? 'Populaires' : 'Récents'}
@@ -65,10 +65,10 @@ export function Comments({ videoId, ownerId, count, enabled }: CommentsProps) {
         </div>
       </div>
 
-      <div className="mb-7 flex gap-3">
+      <div className="mb-8 flex gap-4">
         {viewer ? (
           <>
-            <Avatar name={viewer.display_name} path={viewer.avatar_path} />
+            <Avatar name={viewer.display_name} path={viewer.avatar_path} className="size-10" />
             <CommentForm
               label="Ajouter un commentaire"
               submit="Commenter"

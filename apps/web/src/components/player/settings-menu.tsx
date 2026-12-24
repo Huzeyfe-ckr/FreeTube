@@ -37,7 +37,7 @@ export function SettingsMenu(props: SettingsMenuProps) {
       }}
     >
       <Popover.Trigger
-        className="grid size-10 place-items-center rounded-lg hover:bg-white/15"
+        className="grid size-10 place-items-center rounded-full hover:bg-white/15"
         aria-label="Réglages de lecture"
       >
         <Settings

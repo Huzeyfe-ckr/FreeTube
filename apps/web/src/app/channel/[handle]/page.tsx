@@ -51,37 +51,49 @@ export default async function ChannelPage({
   ]);
 
   return (
-    <Page>
+    <Page className="max-w-[84rem]">
       {channel.banner_path && (
         <img
           src={avatarUrl(channel.banner_path)}
           alt=""
-          className="mb-6 aspect-[4/1] w-full rounded-2xl bg-raised object-cover"
+          className="mb-5 aspect-[4/1] w-full rounded-xl bg-raised object-cover sm:aspect-[6/1]"
         />
       )}
-      <header className="flex flex-wrap items-center gap-5">
+      <header className="flex items-center gap-4 sm:gap-6">
         <Avatar
           name={channel.display_name}
           path={channel.avatar_path}
-          className="size-20 text-3xl sm:size-28 sm:text-5xl"
+          className="size-18 text-3xl sm:size-40 sm:text-7xl"
         />
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-bold sm:text-4xl">{channel.display_name}</h1>
-          <p className="mt-1 text-muted">
-            @{channel.handle} · {formatSubscribers(channel.subscriber_count)}
+          <h1 className="text-2xl font-bold break-words sm:text-4xl">{channel.display_name}</h1>
+          <p className="mt-1.5 text-sm text-muted">
+            <span className="font-medium text-ink">@{channel.handle}</span> ·{' '}
+            {formatSubscribers(channel.subscriber_count)}
           </p>
-          {channel.bio && <p className="mt-2 line-clamp-2 max-w-prose">{channel.bio}</p>}
+          {channel.bio && (
+            <p className="mt-2 line-clamp-1 max-w-prose text-sm text-muted max-sm:hidden">
+              {channel.bio}
+            </p>
+          )}
+          <div className="mt-3">
+            {isOwner ? (
+              <div className="flex flex-wrap gap-2">
+                <Link href="/settings" className={buttonClass()}>
+                  Personnaliser la chaîne
+                </Link>
+                <Link href="/studio" className={buttonClass()}>
+                  Gérer les vidéos
+                </Link>
+              </div>
+            ) : (
+              <SubscribeButton key={channel.id} channelId={channel.id} initial={subscribed} />
+            )}
+          </div>
         </div>
-        {isOwner ? (
-          <Link href="/settings" className={buttonClass()}>
-            Modifier la chaîne
-          </Link>
-        ) : (
-          <SubscribeButton key={channel.id} channelId={channel.id} initial={subscribed} />
-        )}
       </header>
 
-      <nav aria-label="Sections de la chaîne" className="mt-6 mb-8 flex gap-6 border-b">
+      <nav aria-label="Sections de la chaîne" className="mt-5 mb-6 flex gap-6 border-b">
         {TABS.map(({ id, label }) => (
           <Link
             key={id}
@@ -93,8 +105,10 @@ export default async function ChannelPage({
             scroll={false}
             aria-current={tab === id ? 'page' : undefined}
             className={cx(
-              '-mb-px border-b-3 pt-2 pb-3 font-semibold',
-              tab === id ? 'border-accent' : 'border-transparent text-muted hover:text-ink',
+              '-mb-px border-b-2 pt-2 pb-3 font-medium',
+              tab === id
+                ? 'border-ink'
+                : 'border-transparent text-muted hover:border-line hover:text-ink',
             )}
           >
             {label}

@@ -138,7 +138,7 @@ function SeekPreview({ seconds, x, width, title, storyboard }: SeekPreviewProps)
   const left = Math.min(Math.max(x, half), Math.max(width - half, half));
   return (
     <div
-      className="pointer-events-none absolute bottom-6 flex -translate-x-1/2 flex-col items-center gap-1 text-center text-xs font-semibold text-white"
+      className="pointer-events-none absolute bottom-6 flex -translate-x-1/2 flex-col items-center gap-1 text-center text-xs font-medium text-white"
       style={{ left }}
     >
       {tile && storyboard && (

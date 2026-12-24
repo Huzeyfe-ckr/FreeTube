@@ -23,7 +23,7 @@ export function Field({ label, hint, errors, children }: FieldProps) {
   const invalid = Boolean(errors?.length);
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-semibold">
+      <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
       {children({

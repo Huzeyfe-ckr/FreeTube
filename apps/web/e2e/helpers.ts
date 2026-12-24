@@ -28,7 +28,7 @@ export async function deleteAccount(page: Page, account: Account) {
   await page.goto('/settings');
   await page.getByLabel(/pour confirmer/).fill(account.handle);
   await page.getByRole('button', { name: 'Supprimer mon compte' }).click();
-  await expect(page.getByRole('link', { name: 'Se connecter' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Se connecter' })).toBeVisible();
 }
 
 export async function uploadClip(page: Page) {

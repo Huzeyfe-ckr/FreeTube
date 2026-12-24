@@ -1,5 +1,6 @@
 'use client';
 
+import { BellRing } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -48,6 +49,7 @@ export function SubscribeButton({ channelId, initial, onChange }: SubscribeButto
       disabled={pending}
       onClick={toggle}
     >
+      {subscribed && <BellRing className="size-5" strokeWidth={1.7} aria-hidden="true" />}
       {subscribed ? 'Abonné' : "S'abonner"}
     </Button>
   );
