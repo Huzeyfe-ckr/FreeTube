@@ -112,4 +112,3 @@ La [CI](.github/workflows/ci.yml) rejoue l'ensemble depuis une base vide.
 - Il n'y a pas d'outil de modération ni de signalement : à ajouter avant toute ouverture au public.
 
 Les vidéos de démonstration sont générées par ffmpeg. Leurs vues, commentaires et abonnés sont fictifs.
-# FreeTube
