@@ -1,0 +1,114 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Couleurs de FreeTube : gris froids tirant vers le pétrole, et un seul accent,
+ * le jaune chaud d'une lampe de projecteur. Le jaune est toujours un fond ou un repère,
+ * jamais une couleur de texte : il serait illisible sur le thème clair.
+ */
+:root {
+  --canvas: #f4f7f7;
+  --surface: #ffffff;
+  --raised: #e9eeee;
+  --line: #d8e0e0;
+  --ink: #10191c;
+  --muted: #56666a;
+  --accent: #ffc72c;
+  --accent-hover: #f5b800;
+  --accent-ink: #1b1500;
+  --link: #0b6e72;
+  --danger: #b3261e;
+  --chart: #008a7c;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0d1315;
+  --surface: #161e21;
+  --raised: #20292d;
+  --line: #2a363a;
+  --ink: #ecf2f2;
+  --muted: #97a7ab;
+  --accent: #ffcf3f;
+  --accent-hover: #ffdc70;
+  --accent-ink: #1b1500;
+  --link: #66cfcc;
+  --danger: #ff8f84;
+  --chart: #35a9a8;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-link: var(--link);
+  --color-danger: var(--danger);
+  --color-chart: var(--chart);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, sans-serif;
+  --animate-pop: pop 140ms ease-out;
+  --animate-fade: fade 140ms ease-out;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    scrollbar-gutter: stable;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

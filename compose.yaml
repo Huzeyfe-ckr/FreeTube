@@ -1,0 +1,55 @@
+# Supabase tourne à part, lancé par sa CLI (`pnpm bootstrap`). Ce fichier démarre l'application.
+name: freetube-app
+
+x-supabase:
+  &supabase # Depuis un conteneur, « localhost » est le conteneur lui-même : on passe par l'hôte.
+  SUPABASE_URL: ${SUPABASE_URL:-http://host.docker.internal:54321}
+  SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?Lance d'abord pnpm bootstrap}
+
+x-worker: &worker
+  build:
+    context: .
+    dockerfile: apps/worker/Dockerfile
+  image: freetube/worker
+  extra_hosts: ['host.docker.internal:host-gateway']
+  init: true
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?Lance d'abord pnpm bootstrap}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Lance d'abord pnpm bootstrap}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_MAX_UPLOAD_MB: ${NEXT_PUBLIC_MAX_UPLOAD_MB:-2048}
+    image: freetube/web
+    ports: ['${WEB_PORT:-3000}:3000']
+    extra_hosts: ['host.docker.internal:host-gateway']
+    environment:
+      <<: *supabase
+      VIEWER_HASH_SALT: ${VIEWER_HASH_SALT:?Lance d'abord pnpm bootstrap}
+    restart: unless-stopped
+
+  worker:
+    <<: *worker
+    environment:
+      <<: *supabase
+      FFMPEG_THREADS: ${FFMPEG_THREADS:-4}
+      MAX_DURATION_SECONDS: ${MAX_DURATION_SECONDS:-7200}
+      KEEP_SOURCE: ${KEEP_SOURCE:-false}
+    # Laisse le temps de rendre le job en cours à la file.
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+  # Contenu de démonstration : `pnpm seed`.
+  seed:
+    <<: *worker
+    profiles: [seed]
+    command: ['node', 'seed.mjs']
+    healthcheck: { disable: true }
+    environment:
+      <<: *supabase
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+    depends_on: [worker]

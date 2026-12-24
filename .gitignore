@@ -1,0 +1,20 @@
+node_modules/
+.next/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets : seul le modèle est versionné
+.env
+.env.*
+!.env.example
+
+playwright-report/
+test-results/
+coverage/
+
+supabase/.temp/
+supabase/.branches/
+
+.DS_Store
+*.log

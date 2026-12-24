@@ -1,0 +1,36 @@
+{
+  "name": "freetube",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plateforme de partage vidéo : upload reprenable, transcodage HLS adaptatif, commentaires, abonnements.",
+  "type": "module",
+  "packageManager": "pnpm@12.9.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "bootstrap": "node scripts/setup.mjs",
+    "start": "pnpm bootstrap && docker compose up -d --build --wait",
+    "stop": "docker compose down && supabase stop",
+    "logs": "docker compose logs -f web worker",
+    "seed": "docker compose run --rm seed",
+    "dev": "pnpm --filter @freetube/web dev",
+    "worker": "docker compose up -d --build worker",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:db": "supabase test db",
+    "test:e2e": "pnpm --filter @freetube/web test:e2e",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local --schema public > packages/shared/src/database.types.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.7.0",
+    "supabase": "^3.8.0"
+  }
+}
