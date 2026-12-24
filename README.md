@@ -13,9 +13,11 @@ Une plateforme de partage vidéo complète : on envoie un fichier, il est conver
 - **Publier** : envoi par glisser-déposer, avec pause et reprise après une coupure. Le traitement s'affiche en direct.
 - **Regarder** : lecteur maison avec qualité automatique ou manuelle, vitesse, chapitres, aperçu au survol, mode cinéma, image dans l'image, raccourcis clavier et reprise là où on s'était arrêté.
 - **Échanger** : commentaires et réponses, j'aime, abonnements, notifications en temps réel.
-- **S'organiser** : playlists, « à regarder plus tard », historique.
+- **S'organiser** : playlists, « à regarder plus tard » en deux clics depuis une carte, historique classé par jour.
 - **Trouver** : recherche qui tolère les accents et les fautes de frappe, tendances, suggestions.
 - **Gérer sa chaîne** : statistiques, miniatures, visibilité publique, non répertoriée ou privée.
+
+L'interface reprend les repères habituels d'un site de vidéo (menu repliable, grille dense, barre d'onglets sur téléphone), avec une palette pastel, un thème clair et un thème sombre.
 
 ## Lancer le projet
 
@@ -42,9 +44,27 @@ Pour te connecter : `demo@freetube.test`, avec le mot de passe `SEED_PASSWORD` d
 | `pnpm dev`      | Site en mode développement (d'abord `docker compose stop web`) |
 | `pnpm logs`     | Journaux du site et du worker                                  |
 | `pnpm stop`     | Tout arrêter, en gardant les données                           |
-| `pnpm db:reset` | Recréer une base vide. **Efface les données locales.**         |
+| `pnpm db:reset` | Recréer une base vide. **Efface les comptes et les vidéos.**   |
 
 Studio Supabase : <http://localhost:54323>. E-mails envoyés en local : <http://localhost:54324>.
+
+### Sans connexion Internet
+
+En local, le site, la base et les vidéos sont sur ta machine, et les pages n'appellent aucune adresse extérieure. Une fois l'installation faite, ces deux commandes suffisent pour redémarrer :
+
+```bash
+pnpm exec supabase start
+```
+
+```bash
+docker compose up -d
+```
+
+Évite `pnpm start` hors ligne : il reconstruit l'application, ce qui peut demander une connexion.
+
+### Où sont les vidéos
+
+Dans le volume Docker `supabase_storage_freetube`. L'original est effacé après la conversion, et seules les versions converties sont gardées : environ 4,4 Go par heure pour une source en 1080p, 2,3 Go en 720p. Supprimer une vidéo dans le Studio efface ses fichiers. `pnpm db:reset`, lui, vide la base sans effacer les fichiers.
 
 ## Architecture
 
@@ -106,7 +126,7 @@ La [CI](.github/workflows/ci.yml) rejoue l'ensemble depuis une base vide.
 
 ## Limites connues
 
-- Sur l'offre gratuite de Supabase Cloud, la taille des fichiers est limitée bien en dessous des 2 Go permis ici en local. Il faut alors réduire `NEXT_PUBLIC_MAX_UPLOAD_MB` ou changer d'offre.
+- L'offre gratuite de Supabase Cloud limite chaque fichier à 50 Mo et le stockage à 1 Go, contre 2 Go par fichier ici en local. Il faut alors réduire `NEXT_PUBLIC_MAX_UPLOAD_MB` ou changer d'offre.
 - La conversion utilise le processeur. Une vidéo longue en 1080p prend du temps sur une petite machine.
 - Une adresse de segment signée reste valable jusqu'à 6 heures, même si la vidéo devient privée entre-temps.
 - Il n'y a pas d'outil de modération ni de signalement : à ajouter avant toute ouverture au public.
